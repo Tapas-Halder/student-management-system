@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Student Management System</title>
+
+<style>
+:root {
+    --bg: #0b1020;
+    --panel: #121a2d;
+    --panel2: #19243a;
+    --border: #26344e;
+    --text: #edf2ff;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --green: #22c55e;
+    --red: #ef4444;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.container {
+    width: min(1200px, 94%);
+    margin: auto;
+    padding: 30px 0;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.logo h1 {
+    font-size: 25px;
+}
+
+.logo p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stat-card h2 {
+    margin-top: 12px;
+    font-size: 30px;
+}
+
+.main-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.toolbar h2 {
+    font-size: 20px;
+}
+
+.search {
+    width: min(320px, 100%);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: white;
+    outline: none;
+}
+
+.search:focus, input:focus {
+    border-color: var(--primary);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+td {
+    font-size: 14px;
+}
+
+.student-name {
+    font-weight: 600;
+}
+
+.student-email {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.edit-btn {
+    background: #263b65;
+    color: #bfdbfe;
+}
+
+.delete-btn {
+    background: #451f2a;
+    color: #fca5a5;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.page-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.page-buttons button {
+    background: var(--panel2);
+    color: white;
+}
+
+.page-buttons button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.status {
+    color: var(--green);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+dialog {
+    width: min(450px, 92%);
+    margin: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+dialog::backdrop {
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(3px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.close-btn {
+    background: var(--panel2);
+    color: white;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: white;
+    outline: none;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.form-actions button {
+    flex: 1;
+}
+
+.cancel-btn {
+    background: var(--panel2);
+    color: white;
+}
+
+.message {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    display: none;
+    font-size: 13px;
+}
+
+.message.error {
+    display: block;
+    background: #451f2a;
+    color: #fca5a5;
+}
+
+.message.success {
+    display: block;
+    background: #153c2b;
+    color: #86efac;
+}
+
+.loading {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+}
+
+@media(max-width: 700px) {
+    .container {
+        padding: 20px 0;
+    }
+
+    header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 17px;
+    }
+
+    .stat-card h2 {
+        font-size: 25px;
+    }
+
+    .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .search {
+        width: 100%;
+    }
+
+    .pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">
+            <h1>Student Management</h1>
+            <p>Manage your students from one place</p>
+            <div class="status">● Backend connected</div>
+        </div>
+
+        <button class="primary-btn" onclick="openAddModal()">
+            + Add Student
+        </button>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Students</p>
+            <h2 id="totalStudents">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Current Page</p>
+            <h2 id="currentPage">1</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Students Per Page</p>
+            <h2 id="pageSize">8</h2>
+        </div>
+    </section>
+
+    <section class="main-panel">
+
+        <div class="toolbar">
+            <h2>Student Records</h2>
+
+            <input
+                type="search"
+                class="search"
+                id="searchInput"
+                placeholder="Search student by name..."
+            >
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Age</th>
+                        <th>Course</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTable">
+                    <tr>
+                        <td colspan="5" class="loading">Loading students...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span id="pageInfo">Loading...</span>
+
+            <div class="page-buttons">
+                <button id="previousBtn" onclick="changePage(-1)">
+                    Previous
+                </button>
+
+                <button id="nextBtn" onclick="changePage(1)">
+                    Next
+                </button>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+<dialog id="studentModal">
+
+    <div class="modal-header">
+        <h2 id="modalTitle">Add Student</h2>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+
+    <form id="studentForm">
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input id="name" type="text" minlength="2" maxlength="50" required>
+        </div>
+
+        <div class="form-group">
+            <label>Age</label>
+            <input id="age" type="number" min="1" max="100" required>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input id="email" type="email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Course</label>
+            <input id="course" type="text" minlength="2" maxlength="50" required>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="cancel-btn" onclick="closeModal()">
+                Cancel
+            </button>
+
+            <button type="submit" class="primary-btn" id="saveBtn">
+                Save Student
+            </button>
+        </div>
+
+    </form>
+</dialog>
+
+<script>
+const PAGE_SIZE = 8;
+
+let currentPageNumber = 1;
+let totalStudents = 0;
+let editingStudentId = null;
+let searchResults = null;
+
+const table = document.getElementById("studentTable");
+const modal = document.getElementById("studentModal");
+const form = document.getElementById("studentForm");
+const searchInput = document.getElementById("searchInput");
+const messageBox = document.getElementById("message");
+
+// API request helper
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Something went wrong");
+    }
+
+    return data;
+}
+
+// Load students and count
+async function loadStudents() {
+    try {
+        const searchTerm = searchInput.value.trim();
+
+        if (searchTerm.length === 1) {
+            table.innerHTML = `
+                <tr><td colspan="5" class="empty">
+                    Enter at least 2 characters to search.
+                </td></tr>`;
+            return;
+        }
+
+        if (searchTerm.length >= 2) {
+            searchResults = await apiRequest(
+                `/students/search?name=${encodeURIComponent(searchTerm)}`
+            );
+
+            totalStudents = searchResults.length;
+
+            const start = (currentPageNumber - 1) * PAGE_SIZE;
+            const pageData = searchResults.slice(start, start + PAGE_SIZE);
+
+            renderStudents(pageData);
+        } else {
+            searchResults = null;
+
+            const countData = await apiRequest("/students/count");
+            totalStudents = countData.total_students;
+
+            const skip = (currentPageNumber - 1) * PAGE_SIZE;
+
+            const students = await apiRequest(
+                `/students?skip=${skip}&limit=${PAGE_SIZE}`
+            );
+
+            renderStudents(students);
+        }
+
+        updateStats();
+        updatePagination();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+        table.innerHTML = `
+            <tr><td colspan="5" class="empty">
+                Could not load students.
+            </td></tr>`;
+    }
+}
+
+// Render table
+function renderStudents(students) {
+    if (students.length === 0) {
+        table.innerHTML = `
+            <tr><td colspan="5" class="empty">
+                No students found.
+            </td></tr>`;
+        return;
+    }
+
+    table.innerHTML = students.map(student => `
+        <tr>
+            <td>#${student.id}</td>
+
+            <td>
+                <div class="student-name">${escapeHTML(student.name)}</div>
+                <div class="student-email">${escapeHTML(student.email)}</div>
+            </td>
+
+            <td>${student.age}</td>
+            <td>${escapeHTML(student.course)}</td>
+
+            <td>
+                <div class="action-buttons">
+                    <button class="edit-btn"
+                        onclick="editStudent(${student.id})">
+                        Edit
+                    </button>
+
+                    <button class="delete-btn"
+                        onclick="deleteStudent(${student.id})">
+                        Delete
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
+
+// Escape text before inserting into HTML
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// Stats
+function updateStats() {
+    document.getElementById("totalStudents").textContent = totalStudents;
+    document.getElementById("currentPage").textContent = currentPageNumber;
+    document.getElementById("pageSize").textContent = PAGE_SIZE;
+}
+
+// Pagination
+function updatePagination() {
+    const totalPages = Math.max(1, Math.ceil(totalStudents / PAGE_SIZE));
+
+    document.getElementById("pageInfo").textContent =
+        `Page ${currentPageNumber} of ${totalPages} · ${totalStudents} students`;
+
+    document.getElementById("previousBtn").disabled =
+        currentPageNumber <= 1;
+
+    document.getElementById("nextBtn").disabled =
+        currentPageNumber >= totalPages;
+}
+
+function changePage(direction) {
+    currentPageNumber += direction;
+    loadStudents();
+}
+
+// Search
+searchInput.addEventListener("input", () => {
+    currentPageNumber = 1;
+    loadStudents();
+});
+
+// Modal
+function openAddModal() {
+    editingStudentId = null;
+    form.reset();
+
+    document.getElementById("modalTitle").textContent = "Add Student";
+    document.getElementById("saveBtn").textContent = "Save Student";
+
+    modal.showModal();
+}
+
+function closeModal() {
+    modal.close();
+}
+
+// Edit student
+async function editStudent(id) {
+    try {
+        const student = await apiRequest(`/students/${id}`);
+
+        editingStudentId = id;
+
+        document.getElementById("name").value = student.name;
+        document.getElementById("age").value = student.age;
+        document.getElementById("email").value = student.email;
+        document.getElementById("course").value = student.course;
+
+        document.getElementById("modalTitle").textContent = "Edit Student";
+        document.getElementById("saveBtn").textContent = "Update Student";
+
+        modal.showModal();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+// Add or update student
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const studentData = {
+        name: document.getElementById("name").value.trim(),
+        age: Number(document.getElementById("age").value),
+        email: document.getElementById("email").value.trim(),
+        course: document.getElementById("course").value.trim()
+    };
+
+    const saveButton = document.getElementById("saveBtn");
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        if (editingStudentId === null) {
+            await apiRequest("/students", {
+                method: "POST",
+                body: JSON.stringify(studentData)
+            });
+
+            showMessage("Student created successfully!", "success");
+
+        } else {
+            await apiRequest(`/students/${editingStudentId}`, {
+                method: "PUT",
+                body: JSON.stringify(studentData)
+            });
+
+            showMessage("Student updated successfully!", "success");
+        }
+
+        closeModal();
+        currentPageNumber = 1;
+        await loadStudents();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent =
+            editingStudentId === null ? "Save Student" : "Update Student";
+    }
+});
+
+// Delete student
+async function deleteStudent(id) {
+    if (!confirm(`Are you sure you want to delete student #${id}?`)) {
+        return;
+    }
+
+    try {
+        await apiRequest(`/students/${id}`, {
+            method: "DELETE"
+        });
+
+        showMessage("Student deleted successfully!", "success");
+
+        const lastPage = Math.max(1, Math.ceil((totalStudents - 1) / PAGE_SIZE));
+
+        if (currentPageNumber > lastPage) {
+            currentPageNumber = lastPage;
+        }
+
+        await loadStudents();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+// Show notification
+function showMessage(message, type) {
+    messageBox.textContent = message;
+    messageBox.className = `message ${type}`;
+
+    setTimeout(() => {
+        messageBox.className = "message";
+    }, 3500);
+}
+
+// Initial load
+loadStudents();
+</script>
+
+</body>
+</html>
