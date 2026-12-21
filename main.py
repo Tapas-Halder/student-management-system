@@ -81,13 +81,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
+BASE_DIR = Path(__file__).resolve().parent
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def home():
-    return {
-        "message": "Welcome to Student Management System API",
-        "status": "Running"
-    }
+    return (BASE_DIR / "index.html").read_text(encoding="utf-8")
 
 @app.get("/about")
 def about():
@@ -152,21 +150,19 @@ def get_student(student_id: int):
 @app.put("/students/{student_id}" , response_model=APIResponse)
 def update_student(student_id: int, student: StudentUpdate):
 
+    existing_student = find_student_by_id(student_id)
+
     check_duplicate_email(student.email, exclude_id=student_id)
 
-    existing_student = find_student_by_id(student_id)
-    
-    if existing_student["id"] == student_id:
+    existing_student["name"] = student.name
+    existing_student["age"] = student.age
+    existing_student["email"] = student.email
+    existing_student["course"] = student.course
 
-        existing_student["name"] = student.name
-        existing_student["age"] = student.age
-        existing_student["email"] = student.email
-        existing_student["course"] = student.course
-
-        return {
-                "message": "Student updated successfully",
-                "student": existing_student
-        }
+    return {
+            "message": "Student updated successfully",
+            "student": existing_student
+    }
 
 @app.patch("/students/{student_id}" , response_model=APIResponse)
 def patch_student(student_id: int, student: StudentPatch):
@@ -200,8 +196,5 @@ def delete_student(student_id: int):
         "student": student
     }
     
-@app.get("/ui", response_class=HTMLResponse)
-def frontend():
-    html_file = Path(__file__).parent / "index.html"
-    return html_file.read_text(encoding="utf-8")
+
 
