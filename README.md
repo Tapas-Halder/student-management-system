@@ -55,7 +55,7 @@ https://student-management-system-2cjb.onrender.com/docs
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Tapas-Halder/student-management-system
 ```
 
 ### 2. Navigate to the project
@@ -106,7 +106,7 @@ API documentation: http://127.0.0.1:8000/docs
 
 BCA Student | Python | FastAPI | Backend Development
 
-GitHub: YOUR_GITHUB_PROFILE_URL
+GitHub: https://github.com/Tapas-Halder
 
 ---
 
