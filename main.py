@@ -10,6 +10,139 @@ students = [
         "age": 21,
         "email": "ram@gmail.com",
         "course": "BCA"
+    },
+    {
+        "id": 2,
+        "name": "Sita",
+        "age": 20,
+        "email": "sita@gmail.com",
+        "course": "BBA"
+    },
+    {
+        "id": 3,
+        "name": "Rahul",
+        "age": 22,
+        "email": "rahul@gmail.com",
+        "course": "BCA"
+    },
+    {
+        "id": 4,
+        "name": "Priya",
+        "age": 19,
+        "email": "priya@gmail.com",
+        "course": "BSc"
+    },
+    {
+        "id": 5,
+        "name": "Amit",
+        "age": 21,
+        "email": "amit@gmail.com",
+        "course": "BTech"
+    },
+    {
+        "id": 6,
+        "name": "Sneha",
+        "age": 20,
+        "email": "sneha@gmail.com",
+        "course": "BCA"
+    },
+    {
+        "id": 7,
+        "name": "Arjun",
+        "age": 23,
+        "email": "arjun@gmail.com",
+        "course": "MCA"
+    },
+    {
+        "id": 8,
+        "name": "Riya",
+        "age": 19,
+        "email": "riya@gmail.com",
+        "course": "BBA"
+    },
+    {
+        "id": 9,
+        "name": "Karan",
+        "age": 22,
+        "email": "karan@gmail.com",
+        "course": "BCom"
+    },
+    {
+        "id": 10,
+        "name": "Ananya",
+        "age": 20,
+        "email": "ananya@gmail.com",
+        "course": "BCA"
+    },
+    {
+        "id": 11,
+        "name": "Rohit",
+        "age": 21,
+        "email": "rohit@gmail.com",
+        "course": "BTech"
+    },
+    {
+        "id": 12,
+        "name": "Pooja",
+        "age": 22,
+        "email": "pooja@gmail.com",
+        "course": "BSc"
+    },
+    {
+        "id": 13,
+        "name": "Sourav",
+        "age": 20,
+        "email": "sourav@gmail.com",
+        "course": "BCA"
+    },
+    {
+        "id": 14,
+        "name": "Neha",
+        "age": 21,
+        "email": "neha@gmail.com",
+        "course": "BA"
+    },
+    {
+        "id": 15,
+        "name": "Aditya",
+        "age": 23,
+        "email": "aditya@gmail.com",
+        "course": "MCA"
+    },
+    {
+        "id": 16,
+        "name": "Kavita",
+        "age": 19,
+        "email": "kavita@gmail.com",
+        "course": "BBA"
+    },
+    {
+        "id": 17,
+        "name": "Suman",
+        "age": 22,
+        "email": "suman@gmail.com",
+        "course": "BCom"
+    },
+    {
+        "id": 18,
+        "name": "Priyanshu",
+        "age": 20,
+        "email": "priyanshu@gmail.com",
+        "course": "BCA"
+    },
+    {
+        "id": 19,
+        "name": "Ishita",
+        "age": 21,
+        "email": "ishita@gmail.com",
+        "course": "BSc"
+    },
+    {
+        "id": 20,
+        "name": "Abhishek",
+        "age": 22,
+        "email": "abhishek@gmail.com",
+        "course": "BTech"
     }
 ]
 
