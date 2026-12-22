@@ -34,9 +34,9 @@ students = [
     },
     {
         "id": 5,
-        "name": "Amit",
+        "name": "Ayan",
         "age": 21,
-        "email": "amit@gmail.com",
+        "email": "ayan@gmail.com",
         "course": "BTech"
     },
     {

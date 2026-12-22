@@ -486,13 +486,13 @@ body {
 }
 
 /* ============================================================
-   SEARCH
+   SEARCH + FILTER
 ============================================================ */
 .search-field {
     position: relative;
     display: flex;
     align-items: center;
-    width: min(300px, 100%);
+    width: min(280px, 100%);
 }
 
 .search-field .search-icon {
@@ -548,6 +548,68 @@ body {
 }
 
 .clear-btn:hover { background: rgba(255, 255, 255, .06); color: var(--text); }
+
+/* Course filter select */
+.filter-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(170px, 100%);
+}
+
+.filter-field svg {
+    position: absolute;
+    left: 12px;
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: color .2s var(--ease);
+}
+
+.filter-field select {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: .74rem;
+    color: var(--text);
+    background: rgba(255, 255, 255, .02);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 11px 32px 11px 34px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease),
+                background .2s var(--ease);
+}
+
+.filter-field select:focus {
+    border-color: rgba(var(--blue-rgb), .45);
+    background: rgba(var(--blue-rgb), .03);
+    box-shadow: 0 0 0 3px rgba(var(--blue-rgb), .12);
+}
+
+.filter-field:focus-within svg { color: var(--blue); }
+
+.filter-field::after {
+    content: "";
+    position: absolute;
+    right: 13px;
+    width: 6px;
+    height: 6px;
+    border-right: 1.6px solid var(--muted);
+    border-bottom: 1.6px solid var(--muted);
+    transform: rotate(45deg) translateY(-2px);
+    pointer-events: none;
+    transition: border-color .2s var(--ease);
+}
+
+.filter-field:focus-within::after { border-color: var(--blue); }
+
+.filter-field select option {
+    background: #0a0d12;
+    color: var(--text);
+}
 
 /* ============================================================
    STAT BENTO
@@ -846,7 +908,6 @@ tbody tr:hover .id-chip {
     min-width: 0;
 }
 
-/* Hex avatar with neon ring */
 .hex-ring {
     --a: #00e676;
     --b: #2f8cff;
@@ -1120,7 +1181,8 @@ dialog::backdrop {
 
 .field label .req { color: var(--red); }
 
-.field input {
+.field input,
+.field select {
     width: 100%;
     font-family: var(--font);
     font-size: .86rem;
@@ -1133,9 +1195,26 @@ dialog::backdrop {
     transition: .2s var(--ease);
 }
 
+.field select {
+    appearance: none;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 36px;
+}
+
+.field select option {
+    background: #0a0d12;
+    color: var(--text);
+}
+
 .field input::placeholder { color: var(--muted); }
 
-.field input:focus {
+.field input:focus,
+.field select:focus {
     border-color: rgba(var(--green-rgb), .45);
     background: rgba(var(--green-rgb), .03);
     box-shadow: 0 0 0 3px rgba(var(--green-rgb), .12);
@@ -1288,7 +1367,8 @@ dialog::backdrop {
 
     .head-actions { width: 100%; }
 
-    .head-actions .search-field { flex: 1; width: auto; }
+    .head-actions .search-field,
+    .head-actions .filter-field { flex: 1; width: auto; }
 
     .pagination { flex-direction: column; align-items: stretch; }
     .page-buttons .btn { flex: 1; }
@@ -1303,7 +1383,7 @@ dialog::backdrop {
     .stage-head h1 { font-size: 1.5rem; }
 
     .head-actions { flex-wrap: wrap; }
-    .head-actions .search-field { flex: 1 1 100%; order: 3; }
+    .head-actions .search-field { flex: 1 1 100%; order: 4; }
 
     .brand-text small { display: none; }
 
@@ -1362,55 +1442,6 @@ dialog::backdrop {
                     <span>Registry</span>
                     <span class="nav-count">01</span>
                 </button>
-
-                <button class="nav-item" type="button" data-label="Analytics">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 3v18h18"/>
-                        <path d="M7 15l4-5 3 3 4-6"/>
-                    </svg>
-                    <span>Analytics</span>
-                </button>
-
-                <button class="nav-item" type="button" data-label="Courses">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                    </svg>
-                    <span>Courses</span>
-                </button>
-
-                <button class="nav-item" type="button" data-label="Reports">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <path d="M14 2v6h6M9 15h6M9 11h3"/>
-                    </svg>
-                    <span>Reports</span>
-                </button>
-            </div>
-
-            <div class="nav-group">
-                <span class="nav-label">System</span>
-
-                <button class="nav-item" type="button" data-label="Settings">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                    <span>Settings</span>
-                </button>
-
-                <button class="nav-item" type="button" data-label="Activity Log">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 8v4l3 2"/>
-                        <circle cx="12" cy="12" r="9"/>
-                    </svg>
-                    <span>Activity Log</span>
-                </button>
             </div>
         </nav>
 
@@ -1448,6 +1479,17 @@ dialog::backdrop {
                                placeholder="Search by name…" aria-label="Search students">
                         <button class="clear-btn" id="clearSearch" type="button"
                                 aria-label="Clear search" hidden>✕</button>
+                    </div>
+
+                    <div class="filter-field">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                        </svg>
+                        <select id="courseFilter" aria-label="Filter by course">
+                            <option value="">All Courses</option>
+                        </select>
                     </div>
 
                     <button class="btn btn-ghost btn-icon" id="refreshBtn" type="button"
@@ -1607,8 +1649,9 @@ dialog::backdrop {
 
                 <div class="field">
                     <label for="course">Course <span class="req">*</span></label>
-                    <input id="course" name="course" type="text" minlength="2" maxlength="50"
-                           placeholder="Computer Science" required>
+                    <select id="course" name="course" required>
+                        <option value="" disabled selected>Select course</option>
+                    </select>
                 </div>
             </div>
 
@@ -1652,14 +1695,18 @@ dialog::backdrop {
 
 <script>
 /* ============================================================
-   CONFIG & STATE
+   CONFIG & CONSTANTS
 ============================================================ */
 const PAGE_SIZE = 10;
+
+/* Courses taken from your students data */
+const COURSES = ["BCA", "BBA", "BSc", "BTech", "MCA", "BCom", "BA"];
 
 const state = {
     page: 1,
     total: 0,
     searchTerm: "",
+    courseFilter: "",
     mode: "browse",        // "browse" | "search"
     editingId: null,
     loading: false
@@ -1672,6 +1719,8 @@ const confirmModal   = document.getElementById("confirmModal");
 const form           = document.getElementById("studentForm");
 const searchInput    = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearch");
+const courseFilterEl = document.getElementById("courseFilter");
+const courseSelect   = document.getElementById("course");
 const statusPill     = document.getElementById("statusPill");
 const statusText     = document.getElementById("statusText");
 const panelSub       = document.getElementById("panelSub");
@@ -1684,7 +1733,28 @@ const saveBtn        = document.getElementById("saveBtn");
 const toasts         = document.getElementById("toasts");
 
 /* ============================================================
-   API LAYER  (endpoints unchanged)
+   POPULATE COURSE OPTIONS (filter + form)
+============================================================ */
+function populateCourses() {
+    /* Filter dropdown */
+    COURSES.forEach(course => {
+        const opt = document.createElement("option");
+        opt.value = course;
+        opt.textContent = course;
+        courseFilterEl.appendChild(opt);
+    });
+
+    /* Form dropdown */
+    COURSES.forEach(course => {
+        const opt = document.createElement("option");
+        opt.value = course;
+        opt.textContent = course;
+        courseSelect.appendChild(opt);
+    });
+}
+
+/* ============================================================
+   API LAYER (endpoints unchanged)
 ============================================================ */
 async function apiRequest(url, options = {}) {
     let response;
@@ -1734,7 +1804,6 @@ function initials(name) {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-/* Only green / blue / red — matches the theme */
 const PALETTES = [
     ["#00e676", "#2f8cff"],
     ["#2f8cff", "#00e676"],
@@ -1952,19 +2021,39 @@ async function loadStudents() {
         let pageData;
 
         if (term.length >= 2) {
+            /* ---- SEARCH MODE ---- */
             state.mode = "search";
             panelSub.textContent = `Search results for "${term}"`;
 
-            const results = await apiRequest(
+            let results = await apiRequest(
                 `/students/search?name=${encodeURIComponent(term)}`
             );
+
+            /* Optional course filter on top of search results */
+            if (state.courseFilter) {
+                results = results.filter(s => s.course === state.courseFilter);
+            }
 
             state.total = results.length;
 
             const start = (state.page - 1) * PAGE_SIZE;
             pageData = results.slice(start, start + PAGE_SIZE);
 
+        } else if (state.courseFilter) {
+            /* ---- COURSE FILTER MODE ---- */
+            state.mode = "browse";
+            panelSub.textContent = `Filtered by course: ${state.courseFilter}`;
+
+            const all = await apiRequest("/students?skip=0&limit=1000");
+            const filtered = all.filter(s => s.course === state.courseFilter);
+
+            state.total = filtered.length;
+
+            const start = (state.page - 1) * PAGE_SIZE;
+            pageData = filtered.slice(start, start + PAGE_SIZE);
+
         } else {
+            /* ---- BROWSE MODE ---- */
             state.mode = "browse";
             panelSub.textContent = "Showing all students";
 
@@ -2019,6 +2108,15 @@ clearSearchBtn.addEventListener("click", () => {
 });
 
 /* ============================================================
+   COURSE FILTER
+============================================================ */
+courseFilterEl.addEventListener("change", () => {
+    state.courseFilter = courseFilterEl.value;
+    state.page = 1;
+    loadStudents();
+});
+
+/* ============================================================
    PAGINATION
 ============================================================ */
 prevBtn.addEventListener("click", () => {
@@ -2052,6 +2150,7 @@ refreshBtn.addEventListener("click", async () => {
 function openAddModal() {
     state.editingId = null;
     form.reset();
+    courseSelect.value = "";
 
     document.getElementById("modalTitle").textContent = "Add Student";
     document.getElementById("modalSub").textContent = "Fill in the details below";
@@ -2076,7 +2175,7 @@ async function editStudent(id) {
         document.getElementById("name").value   = student.name;
         document.getElementById("age").value    = student.age;
         document.getElementById("email").value  = student.email;
-        document.getElementById("course").value = student.course;
+        courseSelect.value = student.course;
 
         document.getElementById("modalTitle").textContent = "Edit Student";
         document.getElementById("modalSub").textContent = `Updating record #${id}`;
@@ -2102,7 +2201,7 @@ form.addEventListener("submit", async event => {
         name:   document.getElementById("name").value.trim(),
         age:    Number(document.getElementById("age").value),
         email:  document.getElementById("email").value.trim(),
-        course: document.getElementById("course").value.trim()
+        course: courseSelect.value
     };
 
     const isEdit = state.editingId !== null;
@@ -2196,16 +2295,6 @@ async function deleteStudent(id) {
 }
 
 /* ============================================================
-   RAIL NAV (decorative — feedback only)
-============================================================ */
-document.querySelectorAll(".nav-item").forEach(item => {
-    item.addEventListener("click", () => {
-        if (item.classList.contains("active")) return;
-        toast(`${item.dataset.label || "Module"} is not available in this build.`, "info");
-    });
-});
-
-/* ============================================================
    RIPPLE
 ============================================================ */
 document.addEventListener("pointerdown", event => {
@@ -2246,6 +2335,7 @@ document.addEventListener("keydown", event => {
 /* ============================================================
    INIT
 ============================================================ */
+populateCourses();
 loadStudents();
 </script>
 
