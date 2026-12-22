@@ -1777,7 +1777,10 @@ async function apiRequest(url, options = {}) {
         if (Array.isArray(detail)) {
             throw new Error(detail.map(d => d.msg || "Invalid value").join(", "));
         }
-        throw new Error(detail || `Request failed (${response.status})`);
+        const message = typeof detail === "string"
+            ? detail
+            : (data.message || `Request failed (${response.status})`);
+        throw new Error(message);
     }
 
     return data;
@@ -1928,6 +1931,9 @@ function renderEmpty({ title, message, icon = "users" }) {
    RENDERING
 ============================================================ */
 function renderStudents(students) {
+    // Stable ordering: editing a student never moves the row to the bottom.
+    students = [...students].sort((a, b) => Number(a.id) - Number(b.id));
+
     if (!students.length) {
         renderEmpty({
             title: state.mode === "search" ? "No matches found" : "No students yet",
@@ -1941,10 +1947,11 @@ function renderStudents(students) {
 
     table.innerHTML = students.map((student, index) => {
         const [c1, c2] = avatarColors(student.name);
+        const serialNumber = ((state.page - 1) * PAGE_SIZE) + index + 1;
 
         return `
         <tr style="animation-delay:${Math.min(index * 32, 300)}ms">
-            <td><span class="id-chip">#${student.id}</span></td>
+            <td><span class="id-chip" title="Database ID: ${student.id}">#${serialNumber}</span></td>
 
             <td>
                 <div class="student-cell">
@@ -1995,12 +2002,36 @@ function updatePagination() {
 /* ============================================================
    LOAD DATA
 ============================================================ */
+let latestLoadRequest = 0;
+
+/*
+ * Uses only the endpoints already available in main.py.
+ * Course filtering is client-side because main.py has no course filter.
+ */
+async function fetchAllStudents() {
+    const countData = await apiRequest("/students/count");
+    const total = Number(countData.total_students) || 0;
+    const records = [];
+
+    for (let skip = 0; skip < total; skip += 100) {
+        const batch = await apiRequest(`/students?skip=${skip}&limit=100`);
+        if (!Array.isArray(batch)) {
+            throw new Error("Unexpected response from the students endpoint.");
+        }
+        records.push(...batch);
+    }
+
+    return records.sort((a, b) => Number(a.id) - Number(b.id));
+}
+
 async function loadStudents() {
+    const requestId = ++latestLoadRequest;
     const term = state.searchTerm.trim();
 
     if (term.length === 1) {
-        state.mode = "browse";
+        state.mode = "search";
         state.total = 0;
+        state.loading = false;
         panelSub.textContent = "Keep typing to search…";
         renderEmpty({
             title: "Keep typing…",
@@ -2018,55 +2049,59 @@ async function loadStudents() {
     nextBtn.disabled = true;
 
     try {
-        let pageData;
+        let records = [];
 
         if (term.length >= 2) {
-            /* ---- SEARCH MODE ---- */
             state.mode = "search";
             panelSub.textContent = `Search results for "${term}"`;
-
-            let results = await apiRequest(
+            records = await apiRequest(
                 `/students/search?name=${encodeURIComponent(term)}`
             );
 
-            /* Optional course filter on top of search results */
-            if (state.courseFilter) {
-                results = results.filter(s => s.course === state.courseFilter);
+            if (!Array.isArray(records)) {
+                throw new Error("Unexpected response from the search endpoint.");
             }
-
-            state.total = results.length;
-
-            const start = (state.page - 1) * PAGE_SIZE;
-            pageData = results.slice(start, start + PAGE_SIZE);
-
         } else if (state.courseFilter) {
-            /* ---- COURSE FILTER MODE ---- */
             state.mode = "browse";
             panelSub.textContent = `Filtered by course: ${state.courseFilter}`;
-
-            const all = await apiRequest("/students?skip=0&limit=1000");
-            const filtered = all.filter(s => s.course === state.courseFilter);
-
-            state.total = filtered.length;
-
-            const start = (state.page - 1) * PAGE_SIZE;
-            pageData = filtered.slice(start, start + PAGE_SIZE);
-
+            records = await fetchAllStudents();
         } else {
-            /* ---- BROWSE MODE ---- */
             state.mode = "browse";
             panelSub.textContent = "Showing all students";
 
             const countData = await apiRequest("/students/count");
-            state.total = countData.total_students ?? 0;
+            state.total = Number(countData.total_students) || 0;
 
             const skip = (state.page - 1) * PAGE_SIZE;
-            pageData = await apiRequest(`/students?skip=${skip}&limit=${PAGE_SIZE}`);
+            records = await apiRequest(`/students?skip=${skip}&limit=${PAGE_SIZE}`);
+
+            if (!Array.isArray(records)) {
+                throw new Error("Unexpected response from the students endpoint.");
+            }
         }
 
-        renderStudents(pageData);
+        // Ignore old responses when search, filter or page changes quickly.
+        if (requestId !== latestLoadRequest) return;
 
+        if (term.length >= 2 || state.courseFilter) {
+            if (state.courseFilter) {
+                records = records.filter(student => student.course === state.courseFilter);
+            }
+
+            records.sort((a, b) => Number(a.id) - Number(b.id));
+            state.total = records.length;
+
+            const totalPages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+            if (state.page > totalPages) state.page = totalPages;
+
+            const offset = (state.page - 1) * PAGE_SIZE;
+            records = records.slice(offset, offset + PAGE_SIZE);
+        }
+
+        renderStudents(records);
     } catch (error) {
+        if (requestId !== latestLoadRequest) return;
+
         panelSub.textContent = "Something went wrong";
         renderEmpty({
             title: "Could not load students",
@@ -2075,9 +2110,11 @@ async function loadStudents() {
         });
         toast(error.message, "error");
     } finally {
-        state.loading = false;
-        updateStats();
-        updatePagination();
+        if (requestId === latestLoadRequest) {
+            state.loading = false;
+            updateStats();
+            updatePagination();
+        }
     }
 }
 
@@ -2214,6 +2251,10 @@ form.addEventListener("submit", async event => {
                 method: "POST",
                 body: JSON.stringify(studentData)
             });
+            // New database IDs are higher, so show the newly added row on the last page.
+            const countData = await apiRequest("/students/count");
+            const newTotal = Number(countData.total_students) || 0;
+            state.page = Math.max(1, Math.ceil(newTotal / PAGE_SIZE));
             toast("Student created successfully!", "success");
         } else {
             await apiRequest(`/students/${state.editingId}`, {
@@ -2224,7 +2265,6 @@ form.addEventListener("submit", async event => {
         }
 
         closeModal();
-        state.page = 1;
         await loadStudents();
 
     } catch (error) {
